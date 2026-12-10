@@ -50,6 +50,8 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+const $=id=>document.getElementById(id);
+const qtd=$('qtd'),jogos=$('jogos'),out=$('out'),go=$('go'),bars=$('bars'),qr=$('qr');
 // Histórico informado (dezenas de sorteios anteriores da Mega da Virada)
 const HIST = `07 12 17 21 06 08 12 13 14 17 18 19 20 21 04 13 16 19 21 23 27 28 08 27 28 28
 31 32 07 13 14 23 08 13 14 18 23 24 07 18 20 30 34`.split(/\s+/).map(Number);
@@ -57,7 +59,7 @@ const HIST = `07 12 17 21 06 08 12 13 14 17 18 19 20 21 04 13 16 19 21 23 27 28 
 const freq = Array(61).fill(0);
 HIST.forEach(n => freq[n]++);
 const peso = n => freq[n] * 3 + 1;          // suavização: toda dezena tem chance
-const top = new Set([...Array(60)].map((_,i)=>i+1).sort((a,b)=>freq[b]-freq[a]||a-b).slice(0,10));
+const maisFreq = new Set([...Array(60)].map((_,i)=>i+1).sort((a,b)=>freq[b]-freq[a]||a-b).slice(0,10));
 
 function sorteia(k){
   const pool = [...Array(60)].map((_,i)=>i+1), r=[];
@@ -78,7 +80,7 @@ function gerar(){
   for(let i=0;i<j;i++){
     const d = document.createElement('div'); d.className='game';
     sorteia(k).forEach(n=>{
-      const b=document.createElement('div'); b.className='ball'+(top.has(n)?' hot':''); b.textContent=p2(n); d.appendChild(b);
+      const b=document.createElement('div'); b.className='ball'+(maisFreq.has(n)?' hot':''); b.textContent=p2(n); d.appendChild(b);
     });
     out.appendChild(d);
   }
@@ -87,10 +89,10 @@ go.onclick = gerar; gerar();
 
 for(let n=1;n<=60;n++){
   const d=document.createElement('div'); d.textContent=p2(n)+'\n×'+freq[n];
-  d.style.whiteSpace='pre'; if(top.has(n)) d.style.background='#b8941f';
+  d.style.whiteSpace='pre'; if(maisFreq.has(n)) d.style.background='#b8941f';
   bars.appendChild(d);
 }
-new QRCode(qr,{text:location.href.split('#')[0],width:180,height:180});
+try{new QRCode(qr,{text:location.href.split('#')[0],width:180,height:180});}catch(e){}
 </script>
 </body>
 </html>
