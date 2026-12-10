@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador Mega da Virada</title>
+<style>
+  :root{--g:#209869;--bg:#0f1b16;--card:#17271f;--tx:#e8f5ee}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:16px;display:flex;justify-content:center}
+  main{max-width:560px;width:100%}
+  h1{font-size:1.5rem;margin:.2em 0}
+  p.s{opacity:.7;margin-top:0;font-size:.9rem}
+  .card{background:var(--card);border-radius:14px;padding:14px;margin:14px 0}
+  label{display:flex;gap:10px;align-items:center;margin:6px 0}
+  input[type=number]{width:70px;padding:6px;border-radius:8px;border:0}
+  button{background:var(--g);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:1rem;cursor:pointer;width:100%}
+  .game{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .ball{width:40px;height:40px;border-radius:50%;background:var(--g);display:grid;place-items:center;font-weight:700}
+  .ball.hot{box-shadow:0 0 0 3px #ffd54a}
+  .bars{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;font-size:.7rem;text-align:center}
+  .bars div{background:#0d4f36;border-radius:4px;padding:3px 0}
+  #qr{background:#fff;padding:10px;display:inline-block;border-radius:10px}
+  small{opacity:.6}
+</style>
+</head>
+<body>
+<main>
+  <h1>🍀 Mega da Virada</h1>
+  <p class="s">Jogos sorteados com peso maior para as dezenas que mais aparecem no histórico. Lembrete: loteria é aleatória, nenhum método aumenta de verdade a chance de ganhar. Jogue por diversão.</p>
+
+  <div class="card">
+    <label>Dezenas por jogo <input id="qtd" type="number" min="6" max="15" value="6"></label>
+    <label>Quantidade de jogos <input id="jogos" type="number" min="1" max="20" value="5"></label>
+    <button id="go">Gerar jogos</button>
+    <div id="out"></div>
+  </div>
+
+  <div class="card">
+    <b>Frequência no histórico (dezenas 01–60)</b>
+    <div class="bars" id="bars"></div>
+    <small>Amarelo = 10 dezenas mais frequentes.</small>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <b>QR Code deste site</b><br><br>
+    <div id="qr"></div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// Histórico informado (dezenas de sorteios anteriores da Mega da Virada)
+const HIST = `07 12 17 21 06 08 12 13 14 17 18 19 20 21 04 13 16 19 21 23 27 28 08 27 28 28
+31 32 07 13 14 23 08 13 14 18 23 24 07 18 20 30 34`.split(/\s+/).map(Number);
+
+const freq = Array(61).fill(0);
+HIST.forEach(n => freq[n]++);
+const peso = n => freq[n] * 3 + 1;          // suavização: toda dezena tem chance
+const top = new Set([...Array(60)].map((_,i)=>i+1).sort((a,b)=>freq[b]-freq[a]||a-b).slice(0,10));
+
+function sorteia(k){
+  const pool = [...Array(60)].map((_,i)=>i+1), r=[];
+  while(r.length<k){
+    const tot = pool.reduce((s,n)=>s+peso(n),0);
+    let x = Math.random()*tot, i=0;
+    for(; i<pool.length-1; i++){ x-=peso(pool[i]); if(x<=0) break; }
+    r.push(pool.splice(i,1)[0]);
+  }
+  return r.sort((a,b)=>a-b);
+}
+const p2 = n => String(n).padStart(2,'0');
+
+function gerar(){
+  const k = Math.min(15,Math.max(6,+qtd.value||6));
+  const j = Math.min(20,Math.max(1,+jogos.value||1));
+  out.innerHTML = '';
+  for(let i=0;i<j;i++){
+    const d = document.createElement('div'); d.className='game';
+    sorteia(k).forEach(n=>{
+      const b=document.createElement('div'); b.className='ball'+(top.has(n)?' hot':''); b.textContent=p2(n); d.appendChild(b);
+    });
+    out.appendChild(d);
+  }
+}
+go.onclick = gerar; gerar();
+
+for(let n=1;n<=60;n++){
+  const d=document.createElement('div'); d.textContent=p2(n)+'\n×'+freq[n];
+  d.style.whiteSpace='pre'; if(top.has(n)) d.style.background='#b8941f';
+  bars.appendChild(d);
+}
+new QRCode(qr,{text:location.href.split('#')[0],width:180,height:180});
+</script>
+</body>
+</html>
