@@ -3,96 +3,217 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3d2c">
 <title>Gerador Mega da Virada</title>
 <style>
-  :root{--g:#209869;--bg:#0f1b16;--card:#17271f;--tx:#e8f5ee}
+  :root{--fundo:#eef3ef;--papel:#fff;--tinta:#12271e;--suave:#52665c;--linha:#d5dfd8;--verde:#0b6b48;--escuro:#0b3d2c;--ouro:#f4c542}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:16px;display:flex;justify-content:center}
-  main{max-width:560px;width:100%}
-  h1{font-size:1.5rem;margin:.2em 0}
-  p.s{opacity:.7;margin-top:0;font-size:.9rem}
-  .card{background:var(--card);border-radius:14px;padding:14px;margin:14px 0}
-  label{display:flex;gap:10px;align-items:center;margin:6px 0}
-  input[type=number]{width:70px;padding:6px;border-radius:8px;border:0}
-  button{background:var(--g);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:1rem;cursor:pointer;width:100%}
-  .game{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-  .ball{width:40px;height:40px;border-radius:50%;background:var(--g);display:grid;place-items:center;font-weight:700}
-  .ball.hot{box-shadow:0 0 0 3px #ffd54a}
-  .bars{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;font-size:.7rem;text-align:center}
-  .bars div{background:#0d4f36;border-radius:4px;padding:3px 0}
-  #qr{background:#fff;padding:10px;display:inline-block;border-radius:10px}
-  small{opacity:.6}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fundo);color:var(--tinta)}
+  header{background:var(--escuro);color:#fff;padding:28px 16px 76px}
+  header>div,main{max-width:960px;margin:0 auto}
+  h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+  header p{margin:0;max-width:54ch;color:#cfe3d8}
+  main{max-width:992px;padding:0 16px 40px;margin-top:-52px;display:grid;gap:16px}
+  main>*{min-width:0}
+  section{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:18px}
+  h2{font-size:1.1rem;line-height:1.3;margin:0}
+  .nota{color:var(--suave);font-size:.875rem;margin:4px 0 0}
+
+  .campos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .campo label{display:block;font-size:.875rem;color:var(--suave);margin-bottom:6px}
+  .passo{display:flex;border:1px solid #87998f;border-radius:10px;overflow:hidden}
+  .passo button{width:44px;height:48px;flex:none;border:0;background:#e6eee9;color:var(--escuro);font-size:1.4rem;cursor:pointer}
+  .passo button:disabled{color:#9aaba2;cursor:default}
+  .passo input{flex:1;min-width:0;width:100%;border:0;text-align:center;font:700 1.2rem system-ui,sans-serif;color:inherit;background:none;appearance:textfield;-moz-appearance:textfield}
+  .passo input::-webkit-inner-spin-button{display:none}
+  .gerar{width:100%;margin-top:14px;height:54px;border:0;border-radius:10px;background:var(--ouro);color:#2b2100;font:700 1.1rem system-ui,sans-serif;cursor:pointer}
+  .gerar:hover{background:#ffd45c}
+  .gerar:active{transform:translateY(1px)}
+  :focus-visible{outline:3px solid #1d7fd1;outline-offset:2px}
+  .passo input:focus-visible,.passo button:focus-visible{outline-offset:-3px}
+
+  dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--linha)}
+  dt{font-size:.8rem;color:var(--suave)}
+  dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+  .copiar{border:1px solid var(--verde);background:none;color:var(--verde);border-radius:8px;height:44px;padding:0 14px;font:600 .9rem system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+  .copiar:hover{background:#e6f2ec}
+  #out{list-style:none;margin:0;padding:0}
+  #out li{padding:14px 0;border-top:1px solid var(--linha)}
+  #out li:last-child{padding-bottom:0}
+  .bolas{display:flex;flex-wrap:wrap;gap:7px}
+  .bola{width:42px;height:42px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .volante{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:14px 0 10px}
+  .volante div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .escala{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--suave)}
+  .escala i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#2f9c8c,#f1f1ea,#e58a3a)}
+
+  details{border-top:1px solid var(--linha)}
+  details:first-of-type{margin-top:12px}
+  summary{padding:12px 0;font-weight:600;cursor:pointer}
+  details p{margin:0 0 14px;color:var(--suave);max-width:65ch}
+  [hidden]{display:none!important}
+  .qr{display:flex;align-items:center;gap:18px}
+  #qr{flex:none;width:120px}
+  #qr img,#qr canvas{width:120px;height:120px}
+  footer{text-align:center;color:var(--suave);font-size:.875rem}
+
+  @media(min-width:820px){
+    main{grid-template-columns:1fr 1fr;align-items:start}
+    .col{display:grid;gap:16px}
+    footer{grid-column:1/-1}
+  }
+  @media(max-width:819px){
+    .col{display:contents}
+    .s-gerar{order:1}.s-jogos{order:2}.s-pop{order:3}.s-como{order:4}.s-qr{order:5}footer{order:6}
+  }
+  @media(max-width:380px){.bola{width:36px;height:36px}.bolas{gap:5px}dl{gap:8px}dd{font-size:.9rem}}
 </style>
 </head>
 <body>
+<header><div>
+  <h1>Gerador Mega da Virada</h1>
+  <p>Jogos com dezenas que pouca gente escolhe. A chance de ganhar é a mesma, mas o prêmio tende a ser dividido com menos gente.</p>
+</div></header>
+
 <main>
-  <h1>🍀 Mega da Virada</h1>
-  <p class="s">Jogos sorteados com peso maior para as dezenas que mais aparecem no histórico. Lembrete: loteria é aleatória, nenhum método aumenta de verdade a chance de ganhar. Jogue por diversão.</p>
+  <div class="col">
+    <section class="s-gerar">
+      <div class="campos">
+        <div class="campo"><label for="qtd">Dezenas por jogo</label>
+          <div class="passo"><button type="button" data-p="qtd" data-d="-1" aria-label="Menos dezenas">−</button><input id="qtd" type="number" inputmode="numeric" min="6" max="15" value="6"><button type="button" data-p="qtd" data-d="1" aria-label="Mais dezenas">+</button></div></div>
+        <div class="campo"><label for="jogos">Jogos</label>
+          <div class="passo"><button type="button" data-p="jogos" data-d="-1" aria-label="Menos jogos">−</button><input id="jogos" type="number" inputmode="numeric" min="1" max="20" value="5"><button type="button" data-p="jogos" data-d="1" aria-label="Mais jogos">+</button></div></div>
+      </div>
+      <button id="go" class="gerar">Gerar jogos</button>
+      <dl>
+        <div><dt>Custo</dt><dd id="custo"></dd></div>
+        <div><dt>Chance de sena</dt><dd id="csena"></dd></div>
+        <div><dt>Chance de quadra</dt><dd id="cquadra"></dd></div>
+      </dl>
+    </section>
 
-  <div class="card">
-    <label>Dezenas por jogo <input id="qtd" type="number" min="6" max="15" value="6"></label>
-    <label>Quantidade de jogos <input id="jogos" type="number" min="1" max="20" value="5"></label>
-    <button id="go">Gerar jogos</button>
-    <div id="out"></div>
+    <section class="s-pop">
+      <h2>Dezenas mais e menos jogadas</h2>
+      <div class="volante" id="bars"></div>
+      <div class="escala"><span>Pouco jogada</span><i></i><span>Muito jogada</span></div>
+      <p class="nota">Estimado com cerca de 2.000 concursos, de 2009 a dezembro de 2026.</p>
+    </section>
   </div>
 
-  <div class="card">
-    <b>Frequência no histórico (dezenas 01–60)</b>
-    <div class="bars" id="bars"></div>
-    <small>Amarelo = 10 dezenas mais frequentes.</small>
+  <div class="col">
+    <section class="s-jogos">
+      <div class="topo"><h2 id="titulo" aria-live="polite"></h2><button id="copiar" class="copiar">Copiar jogos</button></div>
+      <ol id="out"></ol>
+    </section>
+
+    <section class="s-como">
+      <h2>Como funciona</h2>
+      <details><summary>O que muda no meu jogo?</summary><p>Se você acertar a sena da Virada, sua parte seria cerca de 70% maior que a de um jogo aleatório (faixa plausível: 35% a 105%). A chance de acertar continua 1 em 50.063.860 por aposta simples.</p></details>
+      <details><summary>Como os jogos são escolhidos?</summary><p>O gerador sorteia 400 jogos ao acaso, fica com os 10% menos populares e escolhe os que menos repetem dezenas entre si.</p></details>
+      <details><summary>Dá para prever a popularidade?</summary><p>Sim. Em concursos que o modelo não viu, a correlação entre o previsto e o número real de quadras foi de 0,83.</p></details>
+      <details><summary>E as dezenas que mais saem?</summary><p>Não ajudam. Em 2.899 concursos, jogar as 6 mais sorteadas até então acertou 0,603 dezena por sorteio; o puro acaso dá 0,600.</p></details>
+    </section>
+
+    <section class="s-qr qr">
+      <div id="qr"></div>
+      <div><h2>Mostre para alguém</h2><p class="nota">Aponte a câmera para abrir este gerador no celular.</p></div>
+    </section>
   </div>
 
-  <div class="card" style="text-align:center">
-    <b>QR Code deste site</b><br><br>
-    <div id="qr"></div>
-  </div>
+  <footer>Na média, loteria dá prejuízo. Jogue por diversão, só o que puder perder.</footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const qtd=$('qtd'),jogos=$('jogos'),out=$('out'),go=$('go'),bars=$('bars'),qr=$('qr');
-// Histórico informado (dezenas de sorteios anteriores da Mega da Virada)
-const HIST = `07 12 17 21 06 08 12 13 14 17 18 19 20 21 04 13 16 19 21 23 27 28 08 27 28 28
-31 32 07 13 14 23 08 13 14 18 23 24 07 18 20 30 34`.split(/\s+/).map(Number);
+const qtd=$('qtd'),jogos=$('jogos'),out=$('out'),go=$('go'),bars=$('bars'),qr=$('qr'),copiar=$('copiar');
+// Popularidade de cada dezena (01..60): regressão ridge do log(quadras observadas / esperadas)
+// nas dezenas sorteadas, concursos de 2009 a 15/12/2026, sem as Viradas. Positivo = mais jogada que a média.
+const POP = [0.007, 0.121, 0.188, 0.114, 0.224, 0.095, 0.212, 0.124, 0.141, 0.158, 0.087, 0.135, 0.242, 0.042, 0.031, -0.006, 0.155, 0.064, 0.12, -0.085, -0.036, 0.034, 0.107, 0.091, 0.055, -0.05, 0.097, 0.011, -0.023, -0.132, -0.128, -0.06, 0.101, -0.04, -0.025, -0.008, -0.018, -0.076, -0.105, -0.209, -0.18, -0.041, -0.068, -0.039, -0.035, -0.084, -0.06, -0.061, -0.072, -0.209, -0.113, -0.133, -0.084, -0.078, -0.092, -0.055, -0.07, -0.079, -0.101, -0.101];
+const MEDIA = POP.reduce((s,x)=>s+x,0)/60;
+const EFEITO_SENA = 1.36;   // quanto a popularidade pesa no nº de ganhadores da sena (Poisson fora da amostra, ±0,31)
+const PRECO = 6;            // R$ por aposta simples de 6 dezenas
 
-const freq = Array(61).fill(0);
-HIST.forEach(n => freq[n]++);
-const peso = n => freq[n] * 3 + 1;          // suavização: toda dezena tem chance
-const maisFreq = new Set([...Array(60)].map((_,i)=>i+1).sort((a,b)=>freq[b]-freq[a]||a-b).slice(0,10));
+const comb = (n,k)=>{ let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };
+const escore = g => 6*(g.reduce((s,n)=>s+POP[n-1],0)/g.length - MEDIA);
+const divisao = g => Math.exp(EFEITO_SENA*escore(g));   // ganhadores esperados em relação à média
 
+// Inteiro uniforme em [0,n), sem viés
+function aleatorio(n){
+  const lim = Math.floor(2**32/n)*n, b = new Uint32Array(1);
+  do crypto.getRandomValues(b); while(b[0]>=lim);
+  return b[0]%n;
+}
 function sorteia(k){
-  const pool = [...Array(60)].map((_,i)=>i+1), r=[];
-  while(r.length<k){
-    const tot = pool.reduce((s,n)=>s+peso(n),0);
-    let x = Math.random()*tot, i=0;
-    for(; i<pool.length-1; i++){ x-=peso(pool[i]); if(x<=0) break; }
-    r.push(pool.splice(i,1)[0]);
+  const pool = [...Array(60)].map((_,i)=>i+1);
+  return Array.from({length:k},()=>pool.splice(aleatorio(pool.length),1)[0]).sort((a,b)=>a-b);
+}
+const repetidas = (a,b) => a.filter(n=>b.includes(n)).length;
+
+function geraJogos(k,j){
+  const feitos = [];
+  while(feitos.length<j){
+    const cand = Array.from({length:400},()=>sorteia(k)).sort((a,b)=>escore(a)-escore(b)).slice(0,40);
+    // penaliza ao quadrado para evitar dois jogos muito parecidos
+    const custo = g => feitos.reduce((s,f)=>s+repetidas(g,f)**2,0);
+    const custos = cand.map(custo), min = Math.min(...custos);
+    const bons = cand.filter((_,i)=>custos[i]===min);
+    feitos.push(bons[aleatorio(bons.length)]);
   }
-  return r.sort((a,b)=>a-b);
+  return feitos;
 }
 const p2 = n => String(n).padStart(2,'0');
+const br = n => Math.round(n).toLocaleString('pt-BR');
+
+const limita = c => c.value = Math.min(+c.max,Math.max(+c.min,Math.floor(+c.value)||+c.min));
+let atuais = [];
 
 function gerar(){
-  const k = Math.min(15,Math.max(6,+qtd.value||6));
-  const j = Math.min(20,Math.max(1,+jogos.value||1));
-  out.innerHTML = '';
-  for(let i=0;i<j;i++){
-    const d = document.createElement('div'); d.className='game';
-    sorteia(k).forEach(n=>{
-      const b=document.createElement('div'); b.className='ball'+(maisFreq.has(n)?' hot':''); b.textContent=p2(n); d.appendChild(b);
-    });
-    out.appendChild(d);
-  }
+  limita(qtd); limita(jogos);
+  const k = +qtd.value, j = +jogos.value, apostas = comb(k,6)*j;
+  document.querySelectorAll('[data-p]').forEach(b=>{
+    const c = $(b.dataset.p); b.disabled = +c.value === +(b.dataset.d>0 ? c.max : c.min);
+  });
+  let pq = 0;   // chance de um jogo fazer 4 ou mais acertos
+  for(let a=4;a<=6;a++) pq += comb(k,a)*comb(60-k,6-a)/comb(60,6);
+  $('custo').textContent = 'R$ '+br(apostas*PRECO);
+  $('csena').textContent = '1 em '+br(comb(60,6)/apostas);
+  $('cquadra').textContent = '1 em '+br(1/(1-(1-pq)**j));
+  $('titulo').textContent = j===1 ? 'Seu jogo' : `Seus ${j} jogos`;
+  copiar.textContent = j===1 ? 'Copiar jogo' : 'Copiar jogos';
+  atuais = geraJogos(k,j);
+  out.replaceChildren(...atuais.map(g=>{
+    const li = document.createElement('li'), d = document.createElement('div'), t = document.createElement('p');
+    d.className = 'bolas'; t.className = 'nota';
+    d.append(...g.map(n=>{ const b=document.createElement('span'); b.className='bola'; b.textContent=p2(n); return b; }));
+    t.textContent = `Cerca de ${Math.round((1-divisao(g))*100)}% menos gente para dividir o prêmio`;
+    li.append(d,t); return li;
+  }));
 }
-go.onclick = gerar; gerar();
+go.onclick = gerar;
+qtd.onchange = jogos.onchange = gerar;
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const c=$(b.dataset.p); c.value=+c.value + +b.dataset.d; gerar(); });
+gerar();
 
-for(let n=1;n<=60;n++){
-  const d=document.createElement('div'); d.textContent=p2(n)+'\n×'+freq[n];
-  d.style.whiteSpace='pre'; if(maisFreq.has(n)) d.style.background='#b8941f';
+copiar.onclick = async()=>{
+  const antes = atuais.length===1 ? 'Copiar jogo' : 'Copiar jogos';
+  try{ await navigator.clipboard.writeText(atuais.map(g=>g.map(p2).join(' ')).join('\n')); copiar.textContent='Copiado'; }
+  catch(e){ copiar.textContent='Não foi possível copiar'; }
+  setTimeout(()=>copiar.textContent=antes,1800);
+};
+
+// Mapa de popularidade: do verde-azulado (pouco) ao laranja (muito), passando por neutro na média
+POP.forEach((v,i)=>{
+  const d=document.createElement('div'), f=Math.min(1,Math.abs(v-MEDIA)/.2), alvo=v>MEDIA?[229,138,58]:[47,156,140];
+  d.textContent=p2(i+1);
+  d.style.background=`rgb(${[241,241,234].map((c,x)=>Math.round(c+(alvo[x]-c)*f))})`;
   bars.appendChild(d);
-}
-try{new QRCode(qr,{text:location.href.split('#')[0],width:180,height:180});}catch(e){}
+});
+const url = location.protocol==='file:' ? 'https://ryamrocha1308.github.io/mega-da-virada/' : location.href.split('#')[0];
+try{new QRCode(qr,{text:url,width:240,height:240});}catch(e){document.querySelector('.s-qr').hidden=true;}
 </script>
 </body>
 </html>
