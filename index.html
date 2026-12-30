@@ -13,7 +13,7 @@
   header>div,main{max-width:960px;margin:0 auto}
   h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
   header p{margin:0;max-width:54ch;color:#cfe3d8}
-  main{max-width:992px;padding:0 16px 40px;margin-top:-52px;display:grid;gap:16px}
+  main{max-width:992px;padding:0 16px 40px;margin-top:-52px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
   main>*{min-width:0}
   section{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:18px}
   h2{font-size:1.1rem;line-height:1.3;margin:0}
@@ -32,6 +32,21 @@
   :focus-visible{outline:3px solid #1d7fd1;outline-offset:2px}
   .passo input:focus-visible,.passo button:focus-visible{outline-offset:-3px}
 
+  .linha{display:flex;gap:8px}
+  .linha input{flex:1;min-width:0;height:48px;border:1px solid #87998f;border-radius:10px;padding:0 12px;font:600 1.05rem system-ui,sans-serif;color:inherit;background:#fff}
+  .linha button{flex:none;height:48px;border:1px solid var(--verde);border-radius:10px;padding:0 16px;background:var(--verde);color:#fff;font:600 1rem system-ui,sans-serif;cursor:pointer}
+  .linha button:hover{background:var(--escuro)}
+  .bloco{margin-top:16px;padding-top:14px;border-top:1px solid var(--linha)}
+  .bloco label,.s-avaliar label{display:block;font-size:.875rem;color:var(--suave);margin-bottom:6px}
+  .bloco .passo{max-width:200px}
+  .s-avaliar label{margin-top:4px}
+  #avaliacao p{margin:12px 0}
+  #avaliacao .bolas{margin-bottom:10px}
+  .bola.nova{background:var(--ouro);color:#2b2100}
+  .dicas{margin:10px 0 0;padding-left:20px}
+  .dicas li{margin-bottom:10px}
+  .dicas li:last-child{margin-bottom:0}
+
   dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--linha)}
   dt{font-size:.8rem;color:var(--suave)}
   dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
@@ -39,6 +54,7 @@
   .topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
   .copiar{border:1px solid var(--verde);background:none;color:var(--verde);border-radius:8px;height:44px;padding:0 14px;font:600 .9rem system-ui,sans-serif;cursor:pointer;white-space:nowrap}
   .copiar:hover{background:#e6f2ec}
+  .intro{margin:0 0 12px}
   #out{list-style:none;margin:0;padding:0}
   #out li{padding:14px 0;border-top:1px solid var(--linha)}
   #out li:last-child{padding-bottom:0}
@@ -61,13 +77,13 @@
   footer{text-align:center;color:var(--suave);font-size:.875rem}
 
   @media(min-width:820px){
-    main{grid-template-columns:1fr 1fr;align-items:start}
-    .col{display:grid;gap:16px}
+    main{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    .col{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
     footer{grid-column:1/-1}
   }
   @media(max-width:819px){
     .col{display:contents}
-    .s-gerar{order:1}.s-jogos{order:2}.s-pop{order:3}.s-como{order:4}.s-qr{order:5}footer{order:6}
+    .s-gerar{order:1}.s-jogos{order:2}.s-avaliar{order:3}.s-pop{order:4}.s-dicas{order:5}.s-como{order:6}.s-qr{order:7}footer{order:8}
   }
   @media(max-width:380px){.bola{width:36px;height:36px}.bolas{gap:5px}dl{gap:8px}dd{font-size:.9rem}}
 </style>
@@ -85,7 +101,7 @@
         <div class="campo"><label for="qtd">Dezenas por jogo</label>
           <div class="passo"><button type="button" data-p="qtd" data-d="-1" aria-label="Menos dezenas">−</button><input id="qtd" type="number" inputmode="numeric" min="6" max="15" value="6"><button type="button" data-p="qtd" data-d="1" aria-label="Mais dezenas">+</button></div></div>
         <div class="campo"><label for="jogos">Jogos</label>
-          <div class="passo"><button type="button" data-p="jogos" data-d="-1" aria-label="Menos jogos">−</button><input id="jogos" type="number" inputmode="numeric" min="1" max="20" value="5"><button type="button" data-p="jogos" data-d="1" aria-label="Mais jogos">+</button></div></div>
+          <div class="passo"><button type="button" data-p="jogos" data-d="-1" aria-label="Menos jogos">−</button><input id="jogos" type="number" inputmode="numeric" min="1" max="100" value="5"><button type="button" data-p="jogos" data-d="1" aria-label="Mais jogos">+</button></div></div>
       </div>
       <button id="go" class="gerar">Gerar jogos</button>
       <dl>
@@ -93,6 +109,25 @@
         <div><dt>Chance de sena</dt><dd id="csena"></dd></div>
         <div><dt>Chance de quadra</dt><dd id="cquadra"></dd></div>
       </dl>
+      <form class="bloco" id="fOrc">
+        <label for="orc">Ou diga quanto quer gastar (R$)</label>
+        <div class="linha"><input id="orc" type="number" inputmode="numeric" min="6" step="any" placeholder="Ex.: 60"><button>Montar jogos</button></div>
+        <p class="nota" id="orcMsg" role="status">Monta só jogos simples, de 6 dezenas.</p>
+      </form>
+      <div class="bloco">
+        <label for="pessoas">Pessoas no bolão</label>
+        <div class="passo"><button type="button" data-p="pessoas" data-d="-1" aria-label="Menos pessoas">−</button><input id="pessoas" type="number" inputmode="numeric" min="1" max="100" value="1"><button type="button" data-p="pessoas" data-d="1" aria-label="Mais pessoas">+</button></div>
+        <p class="nota" id="bolao" role="status"></p>
+      </div>
+    </section>
+
+    <section class="s-avaliar">
+      <h2>Avalie seu jogo</h2>
+      <form id="fAval">
+        <label for="meu">Digite de 6 a 15 dezenas, separadas por espaço</label>
+        <div class="linha"><input id="meu" type="text" autocomplete="off" placeholder="05 10 12 18 25 33"><button>Avaliar</button></div>
+      </form>
+      <div id="avaliacao" role="status"></div>
     </section>
 
     <section class="s-pop">
@@ -106,12 +141,23 @@
   <div class="col">
     <section class="s-jogos">
       <div class="topo"><h2 id="titulo" aria-live="polite"></h2><button id="copiar" class="copiar">Copiar jogos</button></div>
+      <p class="nota intro">Se um deles ganhar, espere dividir o prêmio com cerca de 40% menos gente que num jogo comum.</p>
       <ol id="out"></ol>
+    </section>
+
+    <section class="s-dicas">
+      <h2>Dicas para apostar melhor</h2>
+      <ul class="dicas">
+        <li><b>Prefira vários jogos simples.</b> Com R$ 42, 7 jogos de 6 dezenas têm 1 chance em 329 de fazer uma quadra; 1 jogo de 7 dezenas tem 1 em 1.014. A chance de sena é igual.</li>
+        <li><b>Não troque as dezenas por datas.</b> São as mais jogadas, e o prêmio acaba dividido com mais gente.</li>
+        <li><b>No bolão, combine tudo por escrito.</b> Anote quem pagou, os jogos feitos e a parte de cada um.</li>
+        <li><b>Saiba quanto a aposta vale.</b> Com prêmio de R$ 1 bilhão e a mesma arrecadação da última Virada, cada R$ 6 devolvem em média uns R$ 2,40 num jogo aleatório e uns R$ 4 num jogo daqui. Continua sendo prejuízo.</li>
+      </ul>
     </section>
 
     <section class="s-como">
       <h2>Como funciona</h2>
-      <details><summary>O que muda no meu jogo?</summary><p>Se você acertar a sena da Virada, sua parte seria cerca de 70% maior que a de um jogo aleatório (faixa plausível: 35% a 105%). A chance de acertar continua 1 em 50.063.860 por aposta simples.</p></details>
+      <details><summary>O que muda no meu jogo?</summary><p>Se você acertar a sena da Virada, sua parte seria cerca de 60% maior que a de um jogo aleatório (faixa plausível: 35% a 105%). A chance de acertar continua 1 em 50.063.860 por aposta simples.</p></details>
       <details><summary>Como os jogos são escolhidos?</summary><p>O gerador sorteia 400 jogos ao acaso, fica com os 10% menos populares e escolhe os que menos repetem dezenas entre si.</p></details>
       <details><summary>Dá para prever a popularidade?</summary><p>Sim. Em concursos que o modelo não viu, a correlação entre o previsto e o número real de quadras foi de 0,83.</p></details>
       <details><summary>E as dezenas que mais saem?</summary><p>Não ajudam. Em 2.899 concursos, jogar as 6 mais sorteadas até então acertou 0,603 dezena por sorteio; o puro acaso dá 0,600.</p></details>
@@ -129,7 +175,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const qtd=$('qtd'),jogos=$('jogos'),out=$('out'),go=$('go'),bars=$('bars'),qr=$('qr'),copiar=$('copiar');
+const qtd=$('qtd'),jogos=$('jogos'),out=$('out'),go=$('go'),bars=$('bars'),qr=$('qr'),copiar=$('copiar'),pessoas=$('pessoas'),orc=$('orc'),meu=$('meu');
 // Popularidade de cada dezena (01..60): regressão ridge do log(quadras observadas / esperadas)
 // nas dezenas sorteadas, concursos de 2009 a 15/12/2026, sem as Viradas. Positivo = mais jogada que a média.
 const POP = [0.007, 0.121, 0.188, 0.114, 0.224, 0.095, 0.212, 0.124, 0.141, 0.158, 0.087, 0.135, 0.242, 0.042, 0.031, -0.006, 0.155, 0.064, 0.12, -0.085, -0.036, 0.034, 0.107, 0.091, 0.055, -0.05, 0.097, 0.011, -0.023, -0.132, -0.128, -0.06, 0.101, -0.04, -0.025, -0.008, -0.018, -0.076, -0.105, -0.209, -0.18, -0.041, -0.068, -0.039, -0.035, -0.084, -0.06, -0.061, -0.072, -0.209, -0.113, -0.133, -0.084, -0.078, -0.092, -0.055, -0.07, -0.079, -0.101, -0.101];
@@ -139,13 +185,20 @@ const PRECO = 6;            // R$ por aposta simples de 6 dezenas
 
 const comb = (n,k)=>{ let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); };
 const escore = g => 6*(g.reduce((s,n)=>s+POP[n-1],0)/g.length - MEDIA);
-const divisao = g => Math.exp(EFEITO_SENA*escore(g));   // ganhadores esperados em relação à média
+// Ganhadores esperados em relação à média. Piso de 0,6: nos concursos passados, combinações
+// ainda menos populares não reduziram a divisão além de cerca de 40%.
+const divisao = g => Math.max(.6,Math.exp(EFEITO_SENA*escore(g)));
 
-// Inteiro uniforme em [0,n), sem viés
+// Inteiro uniforme em [0,n), sem viés. Busca os números em lotes, que é bem mais rápido
+const lote = new Uint32Array(4096);
+let usado = lote.length;
 function aleatorio(n){
-  const lim = Math.floor(2**32/n)*n, b = new Uint32Array(1);
-  do crypto.getRandomValues(b); while(b[0]>=lim);
-  return b[0]%n;
+  const lim = Math.floor(2**32/n)*n;
+  for(;;){
+    if(usado===lote.length){ crypto.getRandomValues(lote); usado = 0; }
+    const x = lote[usado++];
+    if(x<lim) return x%n;
+  }
 }
 function sorteia(k){
   const pool = [...Array(60)].map((_,i)=>i+1);
@@ -156,7 +209,7 @@ const repetidas = (a,b) => a.filter(n=>b.includes(n)).length;
 function geraJogos(k,j){
   const feitos = [];
   while(feitos.length<j){
-    const cand = Array.from({length:400},()=>sorteia(k)).sort((a,b)=>escore(a)-escore(b)).slice(0,40);
+    const cand = Array.from({length:400},()=>sorteia(k)).map(g=>[escore(g),g]).sort((a,b)=>a[0]-b[0]).slice(0,40).map(x=>x[1]);
     // penaliza ao quadrado para evitar dois jogos muito parecidos
     const custo = g => feitos.reduce((s,f)=>s+repetidas(g,f)**2,0);
     const custos = cand.map(custo), min = Math.min(...custos);
@@ -169,34 +222,103 @@ const p2 = n => String(n).padStart(2,'0');
 const br = n => Math.round(n).toLocaleString('pt-BR');
 
 const limita = c => c.value = Math.min(+c.max,Math.max(+c.min,Math.floor(+c.value)||+c.min));
+const reais = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const ORC_DICA = $('orcMsg').textContent;
 let atuais = [];
 
-function gerar(){
-  limita(qtd); limita(jogos);
-  const k = +qtd.value, j = +jogos.value, apostas = comb(k,6)*j;
+function bolas(g, novas=[]){
+  const d = document.createElement('div'); d.className = 'bolas';
+  d.append(...g.map(n=>{ const b=document.createElement('span'); b.className='bola'+(novas.includes(n)?' nova':''); b.textContent=p2(n); return b; }));
+  return d;
+}
+
+function resumo(){
+  [qtd,jogos,pessoas].forEach(limita);
+  const k = +qtd.value, j = +jogos.value, n = +pessoas.value, apostas = comb(k,6)*j, custo = apostas*PRECO;
   document.querySelectorAll('[data-p]').forEach(b=>{
     const c = $(b.dataset.p); b.disabled = +c.value === +(b.dataset.d>0 ? c.max : c.min);
   });
   let pq = 0;   // chance de um jogo fazer 4 ou mais acertos
   for(let a=4;a<=6;a++) pq += comb(k,a)*comb(60-k,6-a)/comb(60,6);
-  $('custo').textContent = 'R$ '+br(apostas*PRECO);
+  $('custo').textContent = 'R$ '+br(custo);
   $('csena').textContent = '1 em '+br(comb(60,6)/apostas);
   $('cquadra').textContent = '1 em '+br(1/(1-(1-pq)**j));
+  // arredonda para cima, para o total arrecadado cobrir a aposta
+  $('bolao').textContent = n===1 ? 'Aumente para dividir o custo e o prêmio.' :
+    `Cada pessoa paga ${reais(Math.ceil(custo*100/n)/100)} e fica com ${(100/n).toLocaleString('pt-BR',{maximumFractionDigits:1})}% do que o bolão ganhar.`;
+}
+
+function gerar(){
+  resumo();
+  const j = +jogos.value;
   $('titulo').textContent = j===1 ? 'Seu jogo' : `Seus ${j} jogos`;
   copiar.textContent = j===1 ? 'Copiar jogo' : 'Copiar jogos';
-  atuais = geraJogos(k,j);
+  atuais = geraJogos(+qtd.value,j);
   out.replaceChildren(...atuais.map(g=>{
-    const li = document.createElement('li'), d = document.createElement('div'), t = document.createElement('p');
-    d.className = 'bolas'; t.className = 'nota';
-    d.append(...g.map(n=>{ const b=document.createElement('span'); b.className='bola'; b.textContent=p2(n); return b; }));
-    t.textContent = `Cerca de ${Math.round((1-divisao(g))*100)}% menos gente para dividir o prêmio`;
-    li.append(d,t); return li;
+    const li = document.createElement('li'); li.append(bolas(g)); return li;
   }));
 }
+// Mudar os controles à mão desfaz o orçamento digitado
+function mudou(c){
+  if(c===pessoas) return resumo();
+  orc.value = ''; $('orcMsg').textContent = ORC_DICA;
+  gerar();
+}
 go.onclick = gerar;
-qtd.onchange = jogos.onchange = gerar;
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const c=$(b.dataset.p); c.value=+c.value + +b.dataset.d; gerar(); });
+[qtd,jogos,pessoas].forEach(c=>c.onchange=()=>mudou(c));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const c=$(b.dataset.p); c.value=+c.value + +b.dataset.d; mudou(c); });
 gerar();
+
+$('fOrc').noValidate = true;
+$('fOrc').onsubmit = e=>{
+  e.preventDefault();
+  const v = +orc.value, msg = $('orcMsg');
+  if(!(v>=PRECO)){ msg.textContent = `O valor mínimo é ${reais(PRECO)}, o preço de um jogo simples.`; return; }
+  const n = Math.min(+jogos.max,Math.floor(v/PRECO)), sobra = v-n*PRECO;
+  qtd.value = 6; jogos.value = n; gerar();
+  msg.textContent = `${n===1?'1 jogo simples':n+' jogos simples'} por ${reais(n*PRECO)}.`+
+    (sobra>=.01 ? ` Sobram ${reais(sobra)}.` : '')+(v/PRECO>=n+1 ? ` O limite é de ${n} jogos por vez.` : '');
+};
+
+// Fração de jogos aleatórios do mesmo tamanho que são menos populares que g
+const amostras = {};   // escores de 4000 jogos aleatórios, por tamanho de jogo
+function posicao(g){
+  const a = amostras[g.length] ??= Array.from({length:4000},()=>escore(sorteia(g.length))), e = escore(g);
+  return a.filter(x=>x<e).length/a.length;
+}
+// Troca as dezenas mais jogadas por outras pouco jogadas até o jogo ficar entre os 10% menos populares
+function melhora(g){
+  let novo = [...g]; const novas = [];
+  const poucas = POP.map((v,i)=>[v,i+1]).sort((a,b)=>a[0]-b[0]).slice(0,20).map(x=>x[1]);
+  while(novas.length<g.length && posicao(novo)>.1){
+    const sai = novo.filter(n=>!novas.includes(n)).sort((a,b)=>POP[b-1]-POP[a-1])[0];
+    const op = poucas.filter(n=>!novo.includes(n) && !g.includes(n) && POP[n-1]<POP[sai-1]);
+    if(!op.length) break;
+    const entra = op[aleatorio(op.length)];
+    novo = novo.map(n=>n===sai?entra:n); novas.push(entra);
+  }
+  return {novo:novo.sort((a,b)=>a-b),novas};
+}
+function efeito(g){
+  const v = Math.round((divisao(g)-1)*100);
+  return v===0 ? 'a mesma quantidade de gente que a média' : `cerca de ${Math.abs(v)}% ${v>0?'mais':'menos'} gente que a média`;
+}
+$('fAval').onsubmit = e=>{
+  e.preventDefault();
+  const cx = $('avaliacao'), par = t=>{ const p=document.createElement('p'); p.textContent=t; return p; };
+  const g = (meu.value.match(/\d+/g)||[]).map(Number).sort((a,b)=>a-b);
+  const erro = g.some(n=>n<1||n>60) ? 'Use só dezenas de 01 a 60.' :
+    new Set(g).size!==g.length ? 'Há dezenas repetidas. Corrija e avalie de novo.' :
+    g.length<6||g.length>15 ? `Você digitou ${g.length} ${g.length===1?'dezena':'dezenas'}. Use de 6 a 15.` : '';
+  if(erro) return cx.replaceChildren(par(erro));
+  const pos = posicao(g);
+  const nivel = pos<=.1 ? 'Ótimo: pouca gente joga essas dezenas.' : pos<=.4 ? 'Bom: menos popular que a maioria.' : pos<=.7 ? 'Na média de popularidade.' : 'Popular: muita gente joga essas dezenas.';
+  cx.replaceChildren(par(`${nivel} Se ganhar, você dividiria com ${efeito(g)}.`));
+  if(pos<=.1) return;
+  const {novo,novas} = melhora(g);
+  if(!novas.length) return;
+  cx.append(par(`Sugestão, trocando ${novas.length===1?'1 dezena':novas.length+' dezenas'} (em amarelo): ${efeito(novo)}.`),bolas(novo,novas));
+};
 
 copiar.onclick = async()=>{
   const antes = atuais.length===1 ? 'Copiar jogo' : 'Copiar jogos';
